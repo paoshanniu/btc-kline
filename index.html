@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BTC/USDT 日线 · 近两周走势</title>
+<meta name="description" content="比特币 BTC/USDT 近两周日K线：从 6 万美元横盘到跌破 42,000，现价约 44,900 美元，距历史高点回撤 64%。">
+<meta property="og:title" content="BTC/USDT 日线 · 近两周走势">
+<meta property="og:description" content="从 6 万美元横盘到插针 42,000，两周 -25%。">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#07090d; --panel:#0f1319; --panel2:#131922;
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+    --txt:#e8ecf3; --dim:#8b95a6; --dim2:#5d6675;
+    --up:#f6465d; --down:#2ebd85; --gold:#f0b90b; --blue:#4b9fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body{min-height:100vh;padding:28px 18px 44px;
+    background:
+      radial-gradient(900px 520px at 12% -8%, rgba(246,70,93,.13), transparent 62%),
+      radial-gradient(760px 460px at 92% 4%, rgba(75,159,255,.10), transparent 60%),
+      var(--bg);}
+  .wrap{max-width:1120px;margin:0 auto}
+  /* ---------- header ---------- */
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+  .sym{display:flex;align-items:center;gap:12px}
+  .coin{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(145deg,#f7931a,#c96f06);color:#fff;font-weight:800;font-size:17px;
+    box-shadow:0 6px 22px rgba(247,147,26,.28)}
+  .sym h1{font-size:19px;font-weight:700;letter-spacing:.2px}
+  .sym .sub{font-size:12px;color:var(--dim);margin-top:3px;letter-spacing:.4px}
+  .pricebox{text-align:right}
+  .price{font-size:40px;font-weight:800;letter-spacing:-1.2px;line-height:1;
+    font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  .price small{font-size:17px;font-weight:600;color:var(--dim);margin-right:2px}
+  .chips{display:flex;gap:8px;justify-content:flex-end;margin-top:9px;flex-wrap:wrap}
+  .chip{font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:7px;font-variant-numeric:tabular-nums}
+  .chip.dn{color:#ff8b9a;background:rgba(246,70,93,.13);border:1px solid rgba(246,70,93,.25)}
+  .chip.up{color:#5fe0b0;background:rgba(46,189,133,.12);border:1px solid rgba(46,189,133,.24)}
+  .chip.nt{color:#a9b3c4;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
+  .stat{background:var(--panel);padding:13px 14px}
+  .stat .k{font-size:11px;color:var(--dim2);letter-spacing:.5px;margin-bottom:6px;white-space:nowrap}
+  .stat .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .stat .v.dn{color:#ff7b8c}.stat .v.up{color:#4ed3a5}
+  /* ---------- chart ---------- */
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:18px;padding:16px 14px 8px;position:relative;
+    box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:0 6px 6px;flex-wrap:wrap}
+  .legend{display:flex;gap:14px;align-items:center;font-size:11.5px;color:var(--dim)}
+  .lg{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .cwrap{position:relative;width:100%}
+  canvas{display:block;width:100%;height:clamp(360px,46vw,520px);touch-action:pan-y}
+  #tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .12s;
+    background:rgba(14,18,25,.96);border:1px solid var(--line2);border-radius:10px;
+    padding:10px 12px;font-size:12px;line-height:1.72;min-width:172px;z-index:5;
+    box-shadow:0 12px 30px rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+  #tip .d{color:#cfd6e2;font-weight:700;margin-bottom:5px;font-size:12.5px}
+  #tip .r{display:flex;justify-content:space-between;gap:18px;color:var(--dim);font-variant-numeric:tabular-nums}
+  #tip .r b{color:#e8ecf3;font-weight:600}
+  /* ---------- notes ---------- */
+  .notes{margin-top:22px;display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+  .note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .note h3{font-size:12.5px;letter-spacing:.8px;color:var(--gold);font-weight:700;margin-bottom:10px}
+  .note p{font-size:12.8px;line-height:1.95;color:#a7b0bf}
+  .note p b{color:#e8ecf3;font-weight:600}
+  .note .k{color:#ff8b9a}
+  footer{margin-top:20px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    font-size:11.5px;color:var(--dim2);line-height:1.8}
+  footer a{color:#7f8ea3;text-decoration:none}
+  @media(max-width:780px){
+    body{padding:18px 12px 34px}
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .price{font-size:31px}
+    .pricebox{text-align:left}
+    .chips{justify-content:flex-start}
+    .notes{grid-template-columns:1fr}
+    .stat{padding:11px 12px}
+    .stat .v{font-size:14.5px}
+  }
+  @media(max-width:420px){ .stats{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="sym">
+      <div class="coin">₿</div>
+      <div>
+        <h1>BTC / USDT</h1>
+        <div class="sub">日线 · UTC+8 · 币安现货</div>
+      </div>
+    </div>
+    <div class="pricebox">
+      <div class="price"><small>$</small><span id="p-price">—</span></div>
+      <div class="chips">
+        <span class="chip" id="p-chg">—</span>
+        <span class="chip nt" id="p-sub">近 14 日 —</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <div class="cardhead">
+      <div class="legend">
+        <span class="lg"><i class="dot" style="background:var(--up)"></i>上涨</span>
+        <span class="lg"><i class="dot" style="background:var(--down)"></i>下跌</span>
+        <span class="lg"><i class="dot" style="background:var(--gold)"></i>MA5</span>
+        <span class="lg"><i class="dot" style="background:var(--blue)"></i>MA10</span>
+      </div>
+      <div class="legend"><span class="lg" id="asof">—</span></div>
+    </div>
+    <div class="cwrap">
+      <canvas id="chart"></canvas>
+      <div id="tip"></div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note">
+      <h3>这两周发生了什么</h3>
+      <p>11 月底还在 <b>58,000–61,000</b> 窄幅横盘，12 月 3 日起连续三根阴线：先破 59,000，再失守 50,000，12 月 5 日亚洲时段最低插针 <b class="k">42,000</b>，随后反弹回 45,000 附近。周线录得 <b>9 连跌</b>，追平 2022 年 5 月的纪录；距 2025 年 10 月历史高点 126,080 美元回撤约 <b>64%</b>。</p>
+    </div>
+    <div class="note">
+      <h3>驱动与关键位</h3>
+      <p>后量子密码学（PQC）担忧、远古地址异动、ETF 持续净流出与杠杆踩踏叠加。<b>42,000</b> 为当前关键支撑，失守看 40,000；上方 <b>48,000–50,000</b> 是跌破后的密集套牢区，反弹易遇卖压。</p>
+    </div>
+  </div>
+
+  <footer>
+    <div>数据：Binance 现货 4h K 线聚合为 UTC+8 日线 ｜ 更新于 <span id="f-time">—</span><br>
+      本页仅作行情记录，不构成投资建议。</div>
+    <div style="text-align:right">制图 · MR.牛<br><span style="opacity:.6">DSH · billion-context</span></div>
+  </footer>
+</div>
+
+<script>
+window.__BTC__ = {"symbol": "BTC/USDT", "updated": "2026-12-05 16:11", "days": [{"t": "2026-11-22", "o": 59940.17, "h": 61669.99, "l": 58768.51, "c": 60894.91, "v": 19944.2, "q": 1200587785.0, "ma5": 61307.98, "ma10": 63451.2}, {"t": "2026-11-23", "o": 60894.9, "h": 64603.12, "l": 60386.0, "c": 62897.79, "v": 25827.5, "q": 1603064909.0, "ma5": 61263.03, "ma10": 62851.01}, {"t": "2026-11-24", "o": 62897.79, "h": 62943.45, "l": 59390.86, "c": 59721.61, "v": 21797.5, "q": 1323131193.0, "ma5": 60586.7, "ma10": 62248.97}, {"t": "2026-11-25", "o": 59721.61, "h": 60294.68, "l": 57300.38, "c": 58344.01, "v": 22983.8, "q": 1356174265.0, "ma5": 60360.4, "ma10": 61608.54}, {"t": "2026-11-26", "o": 58344.01, "h": 61622.38, "l": 58103.21, "c": 60618.79, "v": 21792.6, "q": 1315073078.0, "ma5": 60495.42, "ma10": 61223.72}, {"t": "2026-11-27", "o": 60618.8, "h": 62248.91, "l": 58792.37, "c": 60116.98, "v": 19883.1, "q": 1211292581.0, "ma5": 60339.84, "ma10": 60823.91}, {"t": "2026-11-28", "o": 60116.97, "h": 60559.62, "l": 58934.56, "c": 59496.72, "v": 11344.7, "q": 677474038.0, "ma5": 59659.62, "ma10": 60461.33}, {"t": "2026-11-29", "o": 59496.71, "h": 60189.81, "l": 58237.0, "c": 59984.3, "v": 13689.6, "q": 811213475.0, "ma5": 59712.16, "ma10": 60149.43}, {"t": "2026-11-30", "o": 59984.3, "h": 61000.0, "l": 58463.1, "c": 58894.67, "v": 20271.7, "q": 1209676763.0, "ma5": 59822.29, "ma10": 60091.35}, {"t": "2026-12-01", "o": 58894.66, "h": 61500.0, "l": 57873.0, "c": 61035.67, "v": 27304.9, "q": 1636328126.0, "ma5": 59905.67, "ma10": 60200.54}, {"t": "2026-12-02", "o": 61035.66, "h": 61142.01, "l": 59224.27, "c": 59707.26, "v": 18367.8, "q": 1102747117.0, "ma5": 59823.72, "ma10": 60081.78}, {"t": "2026-12-03", "o": 59707.25, "h": 60199.28, "l": 50855.0, "c": 54682.14, "v": 99293.9, "q": 5409938035.0, "ma5": 58860.81, "ma10": 59260.22}, {"t": "2026-12-04", "o": 54682.13, "h": 55059.75, "l": 50100.0, "c": 51145.5, "v": 93361.3, "q": 4865537839.0, "ma5": 57093.05, "ma10": 58402.6}, {"t": "2026-12-05", "o": 51145.16, "h": 51460.5, "l": 42000.0, "c": 44899.5, "v": 113365.1, "q": 5224353063.0, "ma5": 54294.01, "ma10": 57058.15}], "stats": {"price": 44899.5, "chg24": -12.21, "periodPct": -25.09, "high": 64603.12, "low": 42000.0, "amp": 53.82, "fromAth": -64.39, "vol14": 28.9}};
+</script>
+<script>
+(function(){
+  const D = window.__BTC__;
+  const days = D.days;
+  const n = days.length;
+  const cvs = document.getElementById('chart');
+  const ctx = cvs.getContext('2d');
+  const tip = document.getElementById('tip');
+  const fmt = v => v==null ? '—' : v.toLocaleString('en-US',{maximumFractionDigits:0});
+  const fmt2 = v => v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
+
+  // ---- header ----
+  document.getElementById('p-price').textContent = fmt(D.stats.price);
+  const chg = D.stats.chg24;
+  const elChg = document.getElementById('p-chg');
+  elChg.textContent = (chg>=0?'+':'') + chg.toFixed(2) + '%  24h';
+  elChg.className = 'chip ' + (chg>=0?'up':'dn');
+  const elSub = document.getElementById('p-sub');
+  elSub.textContent = '近 14 日 ' + (D.stats.periodPct>=0?'+':'') + D.stats.periodPct.toFixed(2) + '%';
+  elSub.className = 'chip ' + (D.stats.periodPct>=0?'up':'dn');
+  document.getElementById('asof').textContent = '截至 ' + D.updated;
+  document.getElementById('f-time').textContent = D.updated + ' (UTC+8)';
+
+  const stats = [
+    ['14 日涨跌', (D.stats.periodPct>0?'+':'')+D.stats.periodPct.toFixed(2)+'%', D.stats.periodPct>0?'up':'dn'],
+    ['区间最高', '$'+fmt(D.stats.high), ''],
+    ['区间最低', '$'+fmt(D.stats.low), ''],
+    ['区间振幅', D.stats.amp.toFixed(1)+'%', ''],
+    ['距历史高点', D.stats.fromAth.toFixed(1)+'%', 'dn'],
+    ['14 日成交额', '$'+D.stats.vol14.toFixed(1)+'B', '']
+  ];
+  document.getElementById('stats').innerHTML = stats.map(s =>
+    `<div class="stat"><div class="k">${s[0]}</div><div class="v ${s[2]}">${s[1]}</div></div>`).join('');
+
+  // ---- geometry ----
+  let W=0,H=0,dpr=1,plot,vol,slot,cw;
+  const P = {l:8, r:66, t:18, b:24};
+  let hover = -1, anim = 0, raf = null;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function geom(){
+    const rect = cvs.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio||1, 2);
+    W = rect.width; H = rect.height;
+    cvs.width = Math.round(W*dpr); cvs.height = Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const volH = Math.max(46, Math.min(86, H*0.15));
+    const pr = W < 480 ? 54 : P.r;
+    plot = {x:P.l, y:P.t, w:W-P.l-pr, h:H-P.b-volH-16-P.t};
+    vol  = {x:P.l, y:H-P.b-volH, w:W-P.l-pr, h:volH};
+    slot = plot.w/n;
+    cw = Math.max(3, Math.min(24, slot*0.56));
+  }
+
+  const lo0 = Math.min(...days.map(d=>d.l));
+  const hi0 = Math.max(...days.map(d=>d.h));
+  const padP = (hi0-lo0)*0.06;
+  const lo = lo0 - padP, hi = hi0 + padP;
+  const Y = p => plot.y + (hi-p)/(hi-lo)*plot.h;
+  const X = i => plot.x + slot*(i+0.5);
+  const vmax = Math.max(...days.map(d=>d.v));
+
+  function niceTicks(min,max,cnt){
+    const raw=(max-min)/cnt, mag=Math.pow(10,Math.floor(Math.log10(raw))), nm=raw/mag;
+    let s = nm<=1?1:nm<=2?2:nm<=2.5?2.5:nm<=5?5:10;
+    s*=mag;
+    const out=[];
+    for(let v=Math.ceil(min/s)*s; v<=max+1e-9; v+=s) out.push(v);
+    return out;
+  }
+
+  function candle(i, p){
+    const d = days[i], x = X(i);
+    const up = d.c >= d.o;
+    const col = up ? '#f6465d' : '#2ebd85';
+    const o = d.o + (d.c-d.o)*0, // open fixed
+          c = d.o + (d.c-d.o)*p,
+          h = d.o + (d.h-d.o)*p,
+          l = d.o + (d.l-d.o)*p;
+    const yO=Y(o), yC=Y(c), yH=Y(h), yL=Y(l);
+    // wick
+    ctx.strokeStyle = col; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, Math.min(yH,yL)); ctx.lineTo(x, Math.max(yH,yL)); ctx.stroke();
+    // body
+    const top = Math.min(yO,yC), hh = Math.max(1, Math.abs(yC-yO));
+    ctx.fillStyle = col;
+    ctx.globalAlpha = up ? 0.95 : 0.95;
+    ctx.fillRect(x-cw/2, top, cw, hh);
+    ctx.globalAlpha = 1;
+    // volume
+    const vh = (d.v/vmax)*vol.h*p;
+    ctx.fillStyle = col; ctx.globalAlpha = 0.32;
+    ctx.fillRect(x-cw/2, vol.y+vol.h-vh, cw, vh);
+    ctx.globalAlpha = 1;
+  }
+
+  function draw(p){
+    if(!W) return;
+    ctx.clearRect(0,0,W,H);
+
+    // crash zone band (last 3 candles)
+    const zx = X(n-3)-slot/2, zw = slot*3;
+    ctx.fillStyle = 'rgba(246,70,93,.05)';
+    ctx.fillRect(zx, plot.y, zw, plot.h+16+vol.h);
+
+    // grid + y labels
+    ctx.font = (W<480?'10px ':'11px ') + 'ui-monospace,SFMono-Regular,Menlo,monospace';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const ticks = niceTicks(lo, hi, 6);
+    ticks.forEach(v=>{
+      const y = Y(v);
+      ctx.strokeStyle = 'rgba(255,255,255,.055)';
+      ctx.beginPath(); ctx.moveTo(plot.x, y+.5); ctx.lineTo(plot.x+plot.w, y+.5); ctx.stroke();
+      ctx.fillStyle = '#69737f';
+      ctx.fillText(fmt(v), plot.x+plot.w+8, y);
+    });
+
+    // 42,000 dashed line
+    if(42000>lo && 42000<hi){
+      const y = Y(42000);
+      ctx.save();
+      ctx.setLineDash([5,4]);
+      ctx.strokeStyle = 'rgba(246,70,93,.55)';
+      ctx.beginPath(); ctx.moveTo(plot.x, y); ctx.lineTo(plot.x+plot.w, y); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = 'rgba(246,70,93,.85)';
+      ctx.font = '10.5px -apple-system,"PingFang SC",sans-serif';
+      ctx.fillText('插针低点 42,000', plot.x+6, y-9);
+    }
+
+    // volume separator
+    ctx.strokeStyle='rgba(255,255,255,.06)';
+    ctx.beginPath(); ctx.moveTo(plot.x, vol.y-6.5); ctx.lineTo(plot.x+plot.w, vol.y-6.5); ctx.stroke();
+
+    // candles
+    for(let i=0;i<n;i++) candle(i,p);
+
+    // MA lines
+    function maLine(key,color){
+      ctx.beginPath(); let started=false;
+      for(let i=0;i<n;i++){
+        const v = days[i][key];
+        if(v==null){ started=false; continue; }
+        const x=X(i), y=Y(v);
+        if(!started){ ctx.moveTo(x,y); started=true; } else ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle=color; ctx.lineWidth=1.6; ctx.globalAlpha=p;
+      ctx.lineJoin='round'; ctx.stroke(); ctx.globalAlpha=1;
+    }
+    maLine('ma5','#f0b90b');
+    maLine('ma10','#4b9fff');
+
+    // x labels (collision-aware)
+    ctx.fillStyle='#5f6875'; ctx.font=(W<480?'10px ':'11px ')+'-apple-system,"PingFang SC",sans-serif';
+    ctx.textAlign='center';
+    const lbl = i => days[i].t.slice(5).replace('-','/');
+    const gap = ctx.measureText('11/22').width + 16;
+    let lastX = -1e9;
+    for(let i=0;i<n;i++){
+      const x = X(i);
+      if(x - lastX < gap) continue;
+      if(i < n-1 && X(n-1) - x < gap) continue;   // leave room for the last label
+      ctx.fillText(lbl(i), x, H-10);
+      lastX = x;
+    }
+    if(X(n-1) - lastX >= gap*0.82) ctx.fillText(lbl(n-1), X(n-1), H-10);
+    ctx.textAlign='left';
+
+    // hover crosshair
+    if(hover>=0){
+      const x=X(hover);
+      ctx.strokeStyle='rgba(255,255,255,.22)';
+      ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.moveTo(x,plot.y); ctx.lineTo(x,H-P.b); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  function animate(){
+    const t0 = performance.now(), dur = 760;
+    function frame(now){
+      anim = reduce ? 1 : Math.min(1,(now-t0)/dur);
+      const e = 1-Math.pow(1-anim,3);
+      draw(e);
+      if(anim<1) raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  // ---- interaction ----
+  function pos(e){
+    const r = cvs.getBoundingClientRect();
+    const cx = (e.touches?e.touches[0].clientX:e.clientX) - r.left;
+    const cy = (e.touches?e.touches[0].clientY:e.clientY) - r.top;
+    return {cx,cy};
+  }
+  function show(e){
+    const {cx,cy} = pos(e);
+    if(cx<plot.x || cx>plot.x+plot.w){ hide(); return; }
+    let i = Math.floor((cx-plot.x)/slot);
+    i = Math.max(0, Math.min(n-1, i));
+    hover = i;
+    draw(1);
+    const d = days[i], up = d.c>=d.o;
+    const pct = ((d.c/d.o-1)*100).toFixed(2);
+    const dt = new Date(d.t+'T00:00:00+08:00');
+    tip.innerHTML =
+      `<div class="d">${d.t} ${WEEK[dt.getDay()]}</div>` +
+      `<div class="r"><span>开</span><b>${fmt2(d.o)}</b></div>` +
+      `<div class="r"><span>高</span><b>${fmt2(d.h)}</b></div>` +
+      `<div class="r"><span>低</span><b>${fmt2(d.l)}</b></div>` +
+      `<div class="r"><span>收</span><b style="color:${up?'#ff7b8c':'#4ed3a5'}">${fmt2(d.c)}</b></div>` +
+      `<div class="r"><span>涨跌</span><b style="color:${up?'#ff7b8c':'#4ed3a5'}">${up?'+':''}${pct}%</b></div>` +
+      `<div class="r"><span>成交量</span><b>${fmt(d.v)} BTC</b></div>`;
+    tip.style.opacity = 1;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = cx + 16, top = cy - th - 12;
+    if(left + tw > W - 4) left = cx - tw - 16;
+    if(top < 4) top = cy + 18;
+    tip.style.left = left+'px'; tip.style.top = top+'px';
+  }
+  function hide(){ hover=-1; tip.style.opacity=0; draw(1); }
+
+  cvs.addEventListener('mousemove', show);
+  cvs.addEventListener('mouseleave', hide);
+  cvs.addEventListener('touchstart', e=>{show(e);},{passive:true});
+  cvs.addEventListener('touchmove', e=>{show(e);},{passive:true});
+  cvs.addEventListener('touchend', hide);
+
+  let rt=null;
+  window.addEventListener('resize', ()=>{
+    clearTimeout(rt);
+    rt=setTimeout(()=>{ geom(); draw(anim||1); },120);
+  });
+
+  geom(); animate();
+})();
+</script>
+</body>
+</html>
